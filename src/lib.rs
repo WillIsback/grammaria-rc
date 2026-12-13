@@ -9,5 +9,6 @@
 pub mod api;
 pub mod engine;
 pub mod morfologik;
+pub mod notions;
 pub mod re;
 pub mod xml;
