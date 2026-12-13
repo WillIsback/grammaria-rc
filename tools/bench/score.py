@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Scoreboard: compare checkers on the benchmark sets.
 
-    python3 tools/bench/score.py NAME=eval/out/NAME [NAME2=...] [--split dev|test|all] [--misses NAME] [--set lt|gl|corpus]
+    python3 tools/bench/score.py NAME=eval/out/NAME [NAME2=...] [--split dev|test|all] [--misses NAME] [--set lt|gl|corpus|adultes] [--by FIELD]
 
 Each NAME=PREFIX names a checker whose outputs are PREFIX.<set>.matches.jsonl
 (one JSON array of matches per benchmark text, as printed by `grammaria-eval`
@@ -15,6 +15,9 @@ For every set:
 
 `--misses NAME` lists, per source rule, the expected errors NAME misses while
 the first checker finds them (what to work on next).
+
+`--by FIELD` breaks the recall of each checker down by a field of the
+benchmark items (`rule`, `notion` or `source` in the `adultes` set).
 """
 import json
 import os
@@ -22,7 +25,7 @@ import sys
 from collections import Counter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-SETS = ["lt", "gl", "corpus"]
+SETS = ["lt", "gl", "corpus", "adultes"]
 
 
 def load_set(name):
@@ -71,6 +74,7 @@ def main():
     split = "all"
     misses = None
     only = None
+    by = None
     checkers = []
     i = 0
     while i < len(args):
@@ -80,6 +84,9 @@ def main():
             i += 2
         elif a == "--misses":
             misses = args[i + 1]
+            i += 2
+        elif a == "--by":
+            by = args[i + 1]
             i += 2
         elif a == "--set":
             only = args[i + 1]
@@ -114,6 +121,19 @@ def main():
             t[0] += sc["hit"]; t[1] += sc["total"]; t[2] += sc["clean"]; t[3] += sc["clean_total"]
             print(f"{name:<16}{sc['hit']:>6}/{sc['total']:<5}{100 * sc['recall']:>5.1f}%"
                   f"{sc['clean']:>6}/{sc['clean_total']:<5}{100 * sc['clean_rate']:>5.1f}%{sc['noise']:>11.1f}{100 * sc['f1']:>8.1f}")
+        if by:
+            for name, ms in loaded.items():
+                groups = Counter()
+                found = Counter()
+                for it, m in zip(items, ms):
+                    if split != "all" and it["split"] != split:
+                        continue
+                    for sp in it["spans"]:
+                        groups[it.get(by)] += 1
+                        found[it.get(by)] += any(touches(x, sp) for x in m)
+                print(f"\n  {name}, recall by {by}:")
+                for g, n in groups.most_common():
+                    print(f"  {found[g]:>5}/{n:<5} {100 * found[g] / n:>5.1f}%  {g}")
         if misses and misses in loaded and checkers[0][0] in loaded and checkers[0][0] != misses:
             ref = loaded[checkers[0][0]]
             mine = loaded[misses]
