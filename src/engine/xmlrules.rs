@@ -983,11 +983,9 @@ impl GrammarHandler {
                     self.c.phrase_id = attr(attrs, "id").map(str::to_string);
                 }
             }
-            "phraseref" => {
-                if attr(attrs, "idref").is_some() {
-                    self.c.prepare_phrase(attrs);
-                    self.token_count_for_marker += 1;
-                }
+            "phraseref" if attr(attrs, "idref").is_some() => {
+                self.c.prepare_phrase(attrs);
+                self.token_count_for_marker += 1;
             }
             _ => {}
         }
@@ -1540,11 +1538,9 @@ pub fn load_disambiguation(
                     filter_class = attr(&attrs, "class").map(str::to_string);
                     filter_args = attr(&attrs, "args").map(str::to_string);
                 }
-                "marker" => {
-                    if !in_example && (c.in_pattern || in_anti_pattern) {
-                        start_pos = c.token_counter;
-                        c.in_marker = true;
-                    }
+                "marker" if !in_example && (c.in_pattern || in_anti_pattern) => {
+                    start_pos = c.token_counter;
+                    c.in_marker = true;
                 }
                 _ => {}
             }
@@ -1694,11 +1690,9 @@ pub fn load_disambiguation(
                     in_anti_pattern = false;
                 }
                 "example" => in_example = false,
-                "marker" => {
-                    if !in_example && (c.in_pattern || in_anti_pattern) {
-                        end_pos = token_count_for_marker;
-                        c.in_marker = false;
-                    }
+                "marker" if !in_example && (c.in_pattern || in_anti_pattern) => {
+                    end_pos = token_count_for_marker;
+                    c.in_marker = false;
                 }
                 _ => {}
             }

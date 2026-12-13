@@ -38,9 +38,11 @@ fn engine() -> Option<&'static Engine> {
             let filters = FrenchFilters::global();
             filters.set_rules(&rules);
             filters.set_analyzer(analyzer.clone());
-            let mut lang = Lang::default();
-            lang.synthesizer = Some(Arc::new(FrenchSynthesizer::load(&assets).ok()?));
-            lang.tagger = Some(Arc::new(SimpleDictTagger::load(&assets).ok()?));
+            let lang = Lang {
+                synthesizer: Some(Arc::new(FrenchSynthesizer::load(&assets).ok()?)),
+                tagger: Some(Arc::new(SimpleDictTagger::load(&assets).ok()?)),
+                ..Lang::default()
+            };
             let rules: Vec<CheckRule> = rules
                 .into_iter()
                 .map(|r| match r {

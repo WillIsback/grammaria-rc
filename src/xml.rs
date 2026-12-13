@@ -414,7 +414,7 @@ fn utf8_len(b: u8) -> usize {
         2
     } else if b >> 4 == 0b1110 {
         3
-    } else if b >> 3 == 0b1111_0 {
+    } else if b >> 3 == 0b11110 {
         4
     } else {
         1
