@@ -233,16 +233,16 @@ impl Occurrences {
     /// Does a needed character occur at all?
     #[inline]
     fn any(&self, needs: &Needs) -> bool {
-        needs.as_ref().map_or(true, |slots| {
-            slots.iter().any(|&s| self.first[s as usize] != ABSENT)
-        })
+        needs
+            .as_ref()
+            .is_none_or(|slots| slots.iter().any(|&s| self.first[s as usize] != ABSENT))
     }
 
     /// Does a needed character occur before `position`? (For a pattern that
     /// must match text ending there.)
     #[inline]
     fn any_before(&self, needs: &Needs, position: usize) -> bool {
-        needs.as_ref().map_or(true, |slots| {
+        needs.as_ref().is_none_or(|slots| {
             slots
                 .iter()
                 .any(|&s| (self.first[s as usize] as usize) < position)
@@ -253,7 +253,7 @@ impl Occurrences {
     /// pattern that must match text starting there.)
     #[inline]
     fn any_from(&self, needs: &Needs, position: usize) -> bool {
-        needs.as_ref().map_or(true, |slots| {
+        needs.as_ref().is_none_or(|slots| {
             slots.iter().any(|&s| {
                 self.last[s as usize] != ABSENT && self.last[s as usize] as usize >= position
             })
@@ -531,9 +531,8 @@ impl Segmenter {
                 // getMinMatcher(): the first matcher with the smallest break position
                 let mut min: Option<usize> = None;
                 for (i, m) in matchers.iter().enumerate() {
-                    if min.map_or(true, |j: usize| {
-                        m.break_position() < matchers[j].break_position()
-                    }) {
+                    if min.is_none_or(|j: usize| m.break_position() < matchers[j].break_position())
+                    {
                         min = Some(i);
                     }
                 }
