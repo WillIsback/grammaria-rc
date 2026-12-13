@@ -551,7 +551,7 @@ sont cherchées en minuscules pour écarter les noms propres homographes
         <rulegroup id="GRM_REGIME_DE_PPA" name="adjectif, locution ou verbe construits avec « de » + participe passé">
             <rule>
                 <pattern raw_pos="yes">
-                    <token regexp="yes">capables?|incapables?|susceptibles?|contente?s?|heureux|heureuses?|ravie?s?|fi(er|ère)s?|obligée?s?|forcée?s?|contraint(e|s|es)?|sûre?s?|désireu(x|se|ses)|soucieu(x|se|ses)|tentée?s?</token>
+                    <token regexp="yes">[Mm]erci|capables?|incapables?|susceptibles?|contente?s?|heureux|heureuses?|ravie?s?|fi(er|ère)s?|obligée?s?|forcée?s?|contraint(e|s|es)?|sûre?s?|désireu(x|se|ses)|soucieu(x|se|ses)|tentée?s?</token>
                     <token regexp="yes">de|d'</token>
                     <token min="0" regexp="yes">lui|leur|nous|vous</token>
                     <marker>
@@ -563,7 +563,9 @@ sont cherchées en minuscules pour écarter les noms propres homographes
                 <suggestion><match no="4" postag="V (avoir |etre )?ppa.*" postag_regexp="yes" postag_replace="V $1inf"/></suggestion>
                 <example correction="soulever">Il est capable de <marker>soulevé</marker> cent kilos.</example>
                 <example correction="écouter">Nous sommes ravis de vous <marker>écouté</marker>.</example>
+                <example correction="compléter">Merci de <marker>complété</marker> le formulaire.</example>
                 <example>Il est capable de soulever cent kilos.</example>
+                <example>Merci de compléter le formulaire.</example>
             </rule>
             <rule>
                 <pattern raw_pos="yes">
@@ -868,6 +870,48 @@ sont cherchées en minuscules pour écarter les noms propres homographes
                 <example>Laissez-la tranquille.</example>
             </rule>
         </rulegroup>
+        <rulegroup id="GRM_FALLOIR_ADV_PPA" name="il faut + tout, bien, vite… + participe passé au lieu de l'infinitif">
+            <!-- « il faut vérifié » est vu par FAIRE_VPPA (LanguageTool), pas avec un mot entre les deux -->
+            <rule>
+                <pattern raw_pos="yes">
+                    <token inflected="yes" postag="V.*" postag_regexp="yes">falloir</token>
+                    <token min="0" regexp="yes">lui|leur|nous|vous|me|te|m'|t'</token>
+                    <token regexp="yes">tout|bien|vite|absolument|encore|aussi|toujours|rapidement|vraiment|d'abord|surtout|donc|également</token>
+                    <marker>
+                        <token postag="&ppa;" postag_regexp="yes" regexp="yes" case_sensitive="yes">&ppae;
+                            <exception postag="N.*" postag_regexp="yes"/></token>
+                    </marker>
+                </pattern>
+                <message>Après « \1 », le verbe se met à l'infinitif.</message>
+                <suggestion><match no="4" postag="V (avoir |etre )?ppa.*" postag_regexp="yes" postag_replace="V $1inf"/></suggestion>
+                <example correction="vérifier">Il faut tout <marker>vérifié</marker> avant l'envoi.</example>
+                <example correction="relancer">Il faut absolument <marker>relancé</marker> le client.</example>
+                <example>Il faut tout vérifier avant l'envoi.</example>
+                <example>Il faut bien du courage.</example>
+            </rule>
+        </rulegroup>
+
+        <rulegroup id="GRM_ETRE_INFINITIF" name="nom + sera, seront + infinitif en -er au lieu du participe passé">
+            <!-- « est envoyer » est vu par AUX_ETRE_VCONJ (LanguageTool), pas « sera envoyer ». Volontairement étroit :
+                 « ce serait attaquer », « j'ai été chercher », « le but sera gagner » sont corrects -->
+            <rule>
+                <pattern raw_pos="yes">
+                    <token postag="N .*" postag_regexp="yes">
+                        <exception regexp="yes">but|objectif|idée|essentiel|priorité|solution|défi|enjeu|mission|rôle|tâche|principe|règle|consigne|travail|projet|plan|étape|suite|risque|erreur|avantage|problème|question</exception></token>
+                    <token regexp="yes">sera|seront</token>
+                    <marker>
+                        <token postag="V inf" regexp="yes">[a-zà-ÿœ].*er
+                            <exception postag="N.*|J.*" postag_regexp="yes"/></token>
+                    </marker>
+                </pattern>
+                <message>Après « \2 », il faut le participe passé, pas l'infinitif.</message>
+                <suggestion><match no="3" postag="V inf" postag_regexp="yes" postag_replace="V ppa m s"/></suggestion>
+                <example correction="envoyé">Le rapport sera <marker>envoyer</marker> demain.</example>
+                <example>Le rapport sera envoyé demain.</example>
+                <example>Le but sera gagner du temps.</example>
+            </rule>
+        </rulegroup>
+
         <rulegroup id="GRM_REGIME_A_PPA" name="tournure construite avec « à », « par », « de quoi » + participe passé">
             <rule>
                 <pattern raw_pos="yes">
