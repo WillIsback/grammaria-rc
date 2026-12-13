@@ -501,10 +501,7 @@ impl Node {
             .map(|(_, v)| v.as_str())
     }
 
-    pub fn children_named<'a, 'b>(
-        &'a self,
-        name: &'b str,
-    ) -> impl Iterator<Item = &'a Node> + use<'a, 'b> {
+    pub fn children_named<'a>(&'a self, name: &str) -> impl Iterator<Item = &'a Node> + 'a {
         let name = name.to_string();
         self.children.iter().filter_map(move |c| match c {
             DomItem::Node(n) if n.name == name => Some(n),
@@ -513,10 +510,7 @@ impl Node {
     }
 
     /// All descendant elements with `name` (depth-first order).
-    pub fn descendants_named<'a, 'b>(
-        &'a self,
-        name: &'b str,
-    ) -> impl Iterator<Item = &'a Node> + use<'a, 'b> {
+    pub fn descendants_named<'a>(&'a self, name: &str) -> impl Iterator<Item = &'a Node> + 'a {
         let name = name.to_string();
         fn rec<'a>(n: &'a Node, name: &str, out: &mut Vec<&'a Node>) {
             for c in &n.children {
