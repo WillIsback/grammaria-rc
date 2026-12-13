@@ -151,6 +151,12 @@ A request is `<id> <byte length>\n` followed by that many bytes of UTF-8
 text. Offsets in the reply are UTF-16 code units, as LanguageTool and
 JavaScript count them (`grammaria check --json` reports bytes).
 
+Each `rule` also carries its pedagogical `notion` (`"notion":"ACCORD_SUJET_VERBE"`),
+read from `assets/fr/grammaria/notions.tsv`: about fifty stable notions (subject-verb
+agreement, a / à, comma…) that an application can follow over time even when rule
+ids change. Rules the table does not cover fall in `AUTRE`; without the file, the
+field is absent.
+
 ### Library
 
 ```rust

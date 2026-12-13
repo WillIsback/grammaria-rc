@@ -1,6 +1,6 @@
 [package]
 name = "grammaria"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 rust-version = "1.75"
 description = "A French grammar and spelling checker in Rust: LanguageTool's French rules reproduced match for match, plus its own"
