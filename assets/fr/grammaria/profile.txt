@@ -15,6 +15,7 @@ off QUELQUE_TRUC            # 28 / 2   "dans quelque port" -> "quelques ports"
 off NOMBRES_EN_LETTRES_2    #  8 / 0   "à 7 reprises" -> "sept"
 off REP_PENDANT             #  7 / 0   "pendant" -> "durant"
 off REP_CAR                 #  5 / 0   "car il" -> "parce qu'il"
+off D_N_QUE_R_AVOIR_PPA     # bancs : 31 fausses alertes / 1 faute  "les lettres que j’ai voulu envoyer", "qu’il a fallu"
 
 # Unknown words that look like proper nouns — capitalized, not at the start of
 # a sentence or of a quotation, or short acronyms (GAFI), and not corrected by

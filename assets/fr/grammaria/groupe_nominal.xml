@@ -476,6 +476,40 @@ Chaque règle porte ses exemples, vérifiés par tools/rules/test_rules.py.
             </rule>
         </rulegroup>
 
+        <rulegroup id="GRM_NOM_JOINT" name="nom + joint : accord du participe épithète">
+            <!-- « les pièces joint » : « joint » est étiqueté comme le verbe joindre, que les règles d'accord de l'adjectif ne voient pas -->
+            <rule>
+                <pattern raw_pos="yes">
+                    <token postag="N f p"/>
+                    <marker><token regexp="yes">joints?|jointe</token></marker>
+                </pattern>
+                <message>Employé après le nom, « \2 » s'accorde avec « \1 ».</message>
+                <suggestion>jointes</suggestion>
+                <example correction="jointes">Vous trouverez les pièces <marker>joint</marker> à ce message.</example>
+                <example>Vous trouverez les pièces jointes à ce message.</example>
+            </rule>
+            <rule>
+                <pattern raw_pos="yes">
+                    <token postag="N m p"/>
+                    <marker><token regexp="yes">jointes?|joint</token></marker>
+                </pattern>
+                <message>Employé après le nom, « \2 » s'accorde avec « \1 ».</message>
+                <suggestion>joints</suggestion>
+                <example correction="joints">Voici les documents <marker>joint</marker> au dossier.</example>
+                <example>Voici les documents joints au dossier.</example>
+            </rule>
+            <rule>
+                <pattern raw_pos="yes">
+                    <token postag="N f s"/>
+                    <marker><token regexp="yes">joints?|jointes</token></marker>
+                </pattern>
+                <message>Employé après le nom, « \2 » s'accorde avec « \1 ».</message>
+                <suggestion>jointe</suggestion>
+                <example correction="jointe">Merci de lire la pièce <marker>joint</marker>.</example>
+                <example>Merci de lire la pièce jointe.</example>
+            </rule>
+        </rulegroup>
+
         <rulegroup id="GRM_DE_FACON_ADJ" name="de façon/manière + adjectif au masculin">
             <rule>
                 <pattern>

@@ -1,8 +1,8 @@
 [package]
 name = "grammaria"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2021"
-rust-version = "1.75"
+rust-version = "1.82"
 description = "A French grammar and spelling checker in Rust: LanguageTool's French rules reproduced match for match, plus its own"
 # One license for the whole crate: LanguageTool's, whose French checker it
 # ports. THIRD_PARTY_LICENSES.md keeps the notices of the projects it builds on.
@@ -35,3 +35,10 @@ strip = true
 inherits = "release"
 
 [dependencies]
+
+# Ported LanguageTool logic keeps its index loops and wide signatures, so the
+# port stays comparable line for line with the Java original.
+[lints.clippy]
+type_complexity = "allow"
+too_many_arguments = "allow"
+needless_range_loop = "allow"

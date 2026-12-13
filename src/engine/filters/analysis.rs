@@ -334,7 +334,7 @@ pub fn tokenize(text: &str, tagger: &dyn WordTagger) -> Vec<String> {
             }
             None => words_to_add(&word.iter().collect::<String>(), tagger, &mut out),
         }
-        out.extend(std::iter::repeat("-".to_string()).take(hyphens_at_end));
+        out.extend(std::iter::repeat_n("-".to_string(), hyphens_at_end));
     }
     out
 }

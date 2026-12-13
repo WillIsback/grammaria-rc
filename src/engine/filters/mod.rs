@@ -415,9 +415,11 @@ pub(crate) mod testing {
     /// resource files are there.
     pub(crate) fn context() -> Option<RuleContext> {
         let dir = Path::new(ASSETS);
-        let mut lang = Lang::default();
-        lang.synthesizer = Some(Arc::new(FrenchSynthesizer::load(dir).ok()?));
-        lang.tagger = Some(Arc::new(SimpleDictTagger::load(dir).ok()?));
+        let lang = Lang {
+            synthesizer: Some(Arc::new(FrenchSynthesizer::load(dir).ok()?)),
+            tagger: Some(Arc::new(SimpleDictTagger::load(dir).ok()?)),
+            ..Lang::default()
+        };
         Some(RuleContext {
             lang,
             unifier: UnifierConfiguration::default(),

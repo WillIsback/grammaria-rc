@@ -173,7 +173,7 @@ impl MultiWordChunker {
     }
 
     /// `disambiguate`: annotate the tokens of every listed expression found.
-    pub fn disambiguate(&self, tokens: &mut Vec<Readings>) {
+    pub fn disambiguate(&self, tokens: &mut [Readings]) {
         let n = tokens.len();
         for i in 0..n {
             if tokens[i].token.is_empty() {

@@ -342,36 +342,36 @@ impl RuleFilter for FindSuggestionsFilter {
                 continue;
             }
             let mut used = false;
-            if *suggestion != word && analyzed_suggestion.matches_pos_tag_regex(&desired) {
-                if !replacements.contains(suggestion)
-                    && !replacements.contains(&suggestion.to_lowercase())
-                    && (!diacritics_mode
-                        || strtools::equals_ignore_case(
-                            &remove_diacritics(suggestion),
-                            &remove_diacritics(&word),
-                        ))
-                    && !regexp_pattern
-                        .as_ref()
-                        .is_some_and(|p| p.is_full_match(suggestion))
-                {
-                    let mut replacement = suggestion.clone();
-                    if is_word_allupper {
-                        replacement = replacement.to_uppercase();
-                    }
-                    if is_word_capitalized {
-                        replacement = strtools::uppercase_first_char(&replacement);
-                    }
-                    if priority
-                        .as_ref()
-                        .is_some_and(|p| analyzed_suggestion.matches_pos_tag_regex(p))
-                    {
-                        replacements.insert(used_priority_postag_pos, replacement);
-                        used_priority_postag_pos += 1;
-                    } else {
-                        replacements.push(replacement);
-                    }
-                    used = true;
+            if *suggestion != word
+                && analyzed_suggestion.matches_pos_tag_regex(&desired)
+                && !replacements.contains(suggestion)
+                && !replacements.contains(&suggestion.to_lowercase())
+                && (!diacritics_mode
+                    || strtools::equals_ignore_case(
+                        &remove_diacritics(suggestion),
+                        &remove_diacritics(&word),
+                    ))
+                && !regexp_pattern
+                    .as_ref()
+                    .is_some_and(|p| p.is_full_match(suggestion))
+            {
+                let mut replacement = suggestion.clone();
+                if is_word_allupper {
+                    replacement = replacement.to_uppercase();
                 }
+                if is_word_capitalized {
+                    replacement = strtools::uppercase_first_char(&replacement);
+                }
+                if priority
+                    .as_ref()
+                    .is_some_and(|p| analyzed_suggestion.matches_pos_tag_regex(p))
+                {
+                    replacements.insert(used_priority_postag_pos, replacement);
+                    used_priority_postag_pos += 1;
+                } else {
+                    replacements.push(replacement);
+                }
+                used = true;
             }
             if !used {
                 if let Some(synth) = synth {
@@ -636,14 +636,15 @@ mod tests {
     }
 
     fn context(tools: &super::super::testing::Tools) -> RuleContext {
-        let mut lang = super::super::super::pattern::Lang::default();
-        lang.synthesizer = super::super::super::synth::FrenchSynthesizer::load(
-            std::path::Path::new("assets/fr/lt"),
-        )
-        .ok()
-        .map(|s| Arc::new(s) as _);
-        lang.tagger = Some(tools.spelling.tagger.clone());
-        lang.speller = Some(tools.spelling.spell_checker());
+        let lang = super::super::super::pattern::Lang {
+            synthesizer: super::super::super::synth::FrenchSynthesizer::load(std::path::Path::new(
+                "assets/fr/lt",
+            ))
+            .ok()
+            .map(|s| Arc::new(s) as _),
+            tagger: Some(tools.spelling.tagger.clone()),
+            speller: Some(tools.spelling.spell_checker()),
+        };
         RuleContext {
             lang,
             unifier: Default::default(),

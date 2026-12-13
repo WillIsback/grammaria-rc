@@ -273,14 +273,9 @@ impl<'a> Parser<'a> {
     }
 
     fn looking_at(&self, s: &str) -> bool {
-        let mut j = self.i;
-        for ch in s.chars() {
-            if self.c.get(j) != Some(&ch) {
-                return false;
-            }
-            j += 1;
-        }
-        true
+        s.chars()
+            .enumerate()
+            .all(|(k, ch)| self.c.get(self.i + k) == Some(&ch))
     }
 
     fn err<T>(&self, msg: &str) -> Result<T, Error> {
@@ -1725,10 +1720,9 @@ impl<'a> Matcher<'a> {
                     if self.greedy(inner, *min, *max, 0, pos, &mut |_, e| {
                         end = Some(e);
                         true
-                    }) {
-                        if k(self, end.unwrap()) {
-                            return true;
-                        }
+                    }) && k(self, end.unwrap())
+                    {
+                        return true;
                     }
                     self.caps = saved;
                     false
@@ -1782,7 +1776,7 @@ impl<'a> Matcher<'a> {
                 // The char before the position must be able to end the body.
                 let possible = edge
                     .as_ref()
-                    .map_or(true, |e| pos > 0 && e.accepts(self.input[pos - 1]));
+                    .is_none_or(|e| pos > 0 && e.accepts(self.input[pos - 1]));
                 // As in Java, only the starts that the length of the body
                 // allows are tried, nearest first.
                 let (lo, hi) = match width {
@@ -2014,7 +2008,7 @@ impl AltIndex {
             for b in 0u8..128 {
                 offsets[b as usize] = list.len() as u32;
                 for (i, f) in filters.iter().enumerate() {
-                    if f.as_ref().map_or(true, |f| f.accepts(b as char)) {
+                    if f.as_ref().is_none_or(|f| f.accepts(b as char)) {
                         list.push(i as u16);
                     }
                 }
@@ -2444,9 +2438,9 @@ impl Regex {
             None => true,
             Some(first) => {
                 chars.get(s).is_some_and(|&c| first.accepts(c))
-                    && second.as_ref().map_or(true, |second| {
-                        chars.get(s + 1).is_some_and(|&c| second.accepts(c))
-                    })
+                    && second
+                        .as_ref()
+                        .is_none_or(|second| chars.get(s + 1).is_some_and(|&c| second.accepts(c)))
             }
         }
     }
@@ -2585,7 +2579,7 @@ impl Regex {
 
 impl Captures {
     /// Text of group `n`, or `None` when it did not participate.
-    pub fn get<'t>(&self, chars: &'t [char], n: usize) -> Option<String> {
+    pub fn get(&self, chars: &[char], n: usize) -> Option<String> {
         self.spans
             .get(n)
             .copied()

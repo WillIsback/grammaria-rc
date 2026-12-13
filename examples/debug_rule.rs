@@ -25,8 +25,10 @@ fn main() {
         let xml = std::fs::read_to_string(dir.join(file)).unwrap();
         rules.extend(load_grammar(&xml, file, style, &none, &mut unifier));
     }
-    let mut lang = Lang::default();
-    lang.synthesizer = FrenchSynthesizer::load(dir).ok().map(|s| Arc::new(s) as _);
+    let lang = Lang {
+        synthesizer: FrenchSynthesizer::load(dir).ok().map(|s| Arc::new(s) as _),
+        ..Lang::default()
+    };
     let ctx = RuleContext {
         lang,
         unifier,
