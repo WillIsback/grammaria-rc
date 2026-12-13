@@ -53,6 +53,8 @@ The default configuration adds Grammaria's rules and profile:
 | Grammalecte's test sentences (5 847 errors) | errors found | 59.6 % | **83.5 %** |
 | | correct texts left alone | 62.4 % | 65.7 % |
 | hand-corrected texts (92 errors) | errors found | 75 | **83** |
+| work writing by adults (250 texts, 223 errors) | errors found | | **82.5 %** |
+| | correct texts left alone | | **98 %** |
 | all | errors found | 76.4 % | **86.4 %** |
 | | correct texts left alone | 63.8 % | **67.0 %** |
 | held-out half (never looked at while writing rules) | errors found | 76.2 % | **82.7 %** |
@@ -184,7 +186,7 @@ well-edited prose) and `targets.py` (what the reference still misses).
 
 ```sh
 # the benchmark sets are in eval/bench, the reference's matches in eval/oracle
-for n in corpus lt gl; do
+for n in corpus lt gl adultes; do
   ./target/release/grammaria-run matches eval/bench/$n.txt --lt-only > eval/out/lt.$n.matches.jsonl
   ./target/release/grammaria-run matches eval/bench/$n.txt           > eval/out/grammaria.$n.matches.jsonl
 done
