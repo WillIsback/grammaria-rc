@@ -35,3 +35,10 @@ strip = true
 inherits = "release"
 
 [dependencies]
+
+# Ported LanguageTool logic keeps its index loops and wide signatures, so the
+# port stays comparable line for line with the Java original.
+[lints.clippy]
+type_complexity = "allow"
+too_many_arguments = "allow"
+needless_range_loop = "allow"

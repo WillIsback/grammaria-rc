@@ -528,7 +528,7 @@ impl<'r> Performer<'r> {
                 reading_tested = true;
             }
             if !any_matched
-                && prev.is_none_or(|p| !self.matchers[p].base.has_current_or_next_exceptions())
+                && !prev.is_some_and(|p| self.matchers[p].base.has_current_or_next_exceptions())
             {
                 let elem = self.matchers[k].base;
                 if elem.pos_tag().is_none() {

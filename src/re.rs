@@ -273,14 +273,9 @@ impl<'a> Parser<'a> {
     }
 
     fn looking_at(&self, s: &str) -> bool {
-        let mut j = self.i;
-        for ch in s.chars() {
-            if self.c.get(j) != Some(&ch) {
-                return false;
-            }
-            j += 1;
-        }
-        true
+        s.chars()
+            .enumerate()
+            .all(|(k, ch)| self.c.get(self.i + k) == Some(&ch))
     }
 
     fn err<T>(&self, msg: &str) -> Result<T, Error> {
@@ -1725,10 +1720,9 @@ impl<'a> Matcher<'a> {
                     if self.greedy(inner, *min, *max, 0, pos, &mut |_, e| {
                         end = Some(e);
                         true
-                    }) {
-                        if k(self, end.unwrap()) {
-                            return true;
-                        }
+                    }) && k(self, end.unwrap())
+                    {
+                        return true;
                     }
                     self.caps = saved;
                     false
@@ -2585,7 +2579,7 @@ impl Regex {
 
 impl Captures {
     /// Text of group `n`, or `None` when it did not participate.
-    pub fn get<'t>(&self, chars: &'t [char], n: usize) -> Option<String> {
+    pub fn get(&self, chars: &[char], n: usize) -> Option<String> {
         self.spans
             .get(n)
             .copied()

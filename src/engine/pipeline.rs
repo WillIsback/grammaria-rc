@@ -409,8 +409,7 @@ fn looks_like_a_proper_noun(m: &Found, sentences: &[Sentence]) -> bool {
         let previous = sentence
             .tokens
             .iter()
-            .filter(|t| !t.is_whitespace && !t.is_sent_start && t.start_pos < at)
-            .last();
+            .rfind(|t| !t.is_whitespace && !t.is_sent_start && t.start_pos < at);
         return previous.is_some_and(|t| {
             t.token.chars().any(char::is_alphanumeric)
                 || matches!(&*t.token, "," | ";" | "(" | "'" | "’" | ".")
