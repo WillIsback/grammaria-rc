@@ -152,3 +152,35 @@ fn json_messages_carry_no_markup() {
         "suggestions are quoted for the reader"
     );
 }
+
+#[test]
+fn every_rule_on_the_benches_has_a_notion_and_few_fall_in_other() {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("eval/bench");
+    let corpus = std::fs::read_to_string(root.join("corpus.txt")).unwrap();
+    let gl = std::fs::read_to_string(root.join("gl.txt")).unwrap();
+    let (mut total, mut other) = (0, Vec::new());
+    for line in corpus.lines().chain(gl.lines().take(3000)) {
+        for m in check(line) {
+            assert!(
+                engine().notions().label(&m.notion).is_some(),
+                "{}",
+                m.rule_id
+            );
+            total += 1;
+            if m.notion == grammaria::notions::OTHER {
+                other.push(m.rule_id);
+            }
+        }
+    }
+    assert!(total > 1000, "{total} matches");
+    assert!(
+        other.len() * 100 <= total * 5,
+        "{} of {total} in AUTRE: {other:?}",
+        other.len()
+    );
+    let m = check("Les enfants mange des pommes.");
+    assert_eq!(
+        found(&m, "ACCORD_SUJET_VERBE").unwrap().notion,
+        "ACCORD_SUJET_VERBE"
+    );
+}

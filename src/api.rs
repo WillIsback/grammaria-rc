@@ -10,6 +10,7 @@ use std::path::{Path, PathBuf};
 
 use crate::engine::pipeline::{load_french, French};
 use crate::engine::token::Sentence;
+use crate::notions::Notions;
 
 /// Unit of the `offset`/`length` fields in the JSON output.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -47,11 +48,14 @@ pub struct Match {
     pub url: Option<String>,
     /// The sentence the problem is in.
     pub sentence: String,
+    /// Pedagogical notion of the rule (`notions.tsv`); empty without a table.
+    pub notion: String,
 }
 
 /// A loaded checker: dictionaries, disambiguation and rules.
 pub struct Engine {
     french: French,
+    notions: Notions,
 }
 
 /// The directory of LanguageTool's French resources inside a data directory:
@@ -71,14 +75,22 @@ impl Engine {
     /// French resources (`french.dict`, `grammar.xml`, `disambiguation.xml`,
     /// ...) and `grammaria/` this project's own rule files.
     pub fn load(dir: &Path) -> std::io::Result<Engine> {
+        let lt = resource_dir(dir);
+        let own = lt.parent().map(|p| p.join("grammaria"));
         Ok(Engine {
-            french: load_french(&resource_dir(dir))?,
+            french: load_french(&lt)?,
+            notions: own.map_or(Ok(Notions::default()), |d| Notions::load(&d))?,
         })
     }
 
     /// The underlying pipeline (analysis, disambiguation, rules).
     pub fn french(&self) -> &French {
         &self.french
+    }
+
+    /// The notions table (rule → pedagogical notion).
+    pub fn notions(&self) -> &Notions {
+        &self.notions
     }
 
     /// The sentences of a text, tokenized, tagged and disambiguated.
@@ -128,6 +140,7 @@ impl Engine {
                     .get(sentence)
                     .map(|s| s.text.trim().to_string())
                     .unwrap_or_default(),
+                notion: self.notions.of(&info.id, &info.category_id).to_string(),
             });
         }
         matches
@@ -274,10 +287,13 @@ pub fn matches_json(text: &str, matches: &[Match], unit: OffsetUnit) -> String {
             OffsetUnit::Bytes => start.saturating_sub(ctx_start),
             OffsetUnit::Utf16 => utf16_len(text.get(ctx_start..start).unwrap_or("")),
         };
-        let url = match &m.url {
+        let mut url = match &m.url {
             Some(u) => format!(",\"urls\":[{{\"value\":\"{}\"}}]", json_escape(u)),
             None => String::new(),
         };
+        if !m.notion.is_empty() {
+            url.push_str(&format!(",\"notion\":\"{}\"", json_escape(&m.notion)));
+        }
         out.push_str(&format!(
             "{{\"message\":\"{}\",\"shortMessage\":\"{}\",\"replacements\":[{}],\"offset\":{},\"length\":{},\"context\":{{\"text\":\"{}\",\"offset\":{},\"length\":{}}},\"sentence\":\"{}\",\"type\":{{\"typeName\":\"{}\"}},\"rule\":{{\"id\":\"{}\",\"subId\":\"{}\",\"sourceFile\":\"{}\",\"description\":\"{}\",\"issueType\":\"{}\"{},\"category\":{{\"id\":\"{}\",\"name\":\"{}\"}}}}}}",
             json_escape(&plain_message(&m.message)),
@@ -379,6 +395,7 @@ mod tests {
             source_file: "grammar.xml".into(),
             url: None,
             sentence: String::new(),
+            notion: "NOTION".into(),
         }
     }
 
@@ -430,5 +447,16 @@ mod tests {
     fn json_strings_are_escaped() {
         let json = matches_json("a", &[m(0, 1)], OffsetUnit::Bytes);
         assert!(json.contains("\"message\":\"msg \\\"x\\\"\""));
+    }
+
+    #[test]
+    fn the_rule_carries_its_notion_when_known() {
+        let json = matches_json("a", &[m(0, 1)], OffsetUnit::Bytes);
+        assert!(json.contains("\"issueType\":\"grammar\",\"notion\":\"NOTION\",\"category\""));
+        let sans = Match {
+            notion: String::new(),
+            ..m(0, 1)
+        };
+        assert!(!matches_json("a", &[sans], OffsetUnit::Bytes).contains("notion"));
     }
 }
