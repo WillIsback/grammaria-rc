@@ -1523,6 +1523,26 @@ corrections (subjonctif imparfait, puis présent).
     </category>
 
     <category id="GRM_ACCORD_SUJET_VERBE" name="Accord du verbe avec le sujet (Grammaria)" type="grammar">
+        <rulegroup id="GRM_CHACUN_DES_VERBE_PLURIEL" name="chacun des + nom + verbe au pluriel">
+            <rule>
+                <pattern raw_pos="yes">
+                    <token regexp="yes" case_sensitive="no">chacun|chacune|aucun|aucune</token>
+                    <token regexp="yes">des|de|d'</token>
+                    <token min="0" regexp="yes">ces|mes|tes|ses|nos|vos|leurs</token>
+                    <token postag="N . p" postag_regexp="yes"/>
+                    <marker>
+                        <token postag="V .* 3 p" postag_regexp="yes">
+                            <exception postag="V .* 3 s|V inf|V ppa.*" postag_regexp="yes"/></token>
+                    </marker>
+                </pattern>
+                <message>Le sujet est « \1 » : le verbe se met au singulier.</message>
+                <suggestion><match no="5" postag="V (avoir |etre )?(ind|con) (\w+) 3 p" postag_regexp="yes" postag_replace="V $1$2 $3 3 s"/></suggestion>
+                <example correction="doit">Chacun des services <marker>doivent</marker> transmettre son budget.</example>
+                <example>Chacun des services doit transmettre son budget.</example>
+                <example>Aucune des salles ne convient.</example>
+            </rule>
+        </rulegroup>
+
         <rulegroup id="GRM_ILS_PRONOMS_VERBE" name="ils, elles + pronoms compléments + verbe au singulier ou participe">
             <rule>
                 <pattern>
