@@ -49,9 +49,6 @@ pub mod attr {
     pub const OUTPUT_CONVERSION: &str = "fsa.dict.output-conversion";
     pub const REPLACEMENT_PAIRS: &str = "fsa.dict.speller.replacement-pairs";
     pub const EQUIVALENT_CHARS: &str = "fsa.dict.speller.equivalent-chars";
-    pub const LICENSE: &str = "fsa.dict.license";
-    pub const AUTHOR: &str = "fsa.dict.author";
-    pub const CREATION_DATE: &str = "fsa.dict.created";
 }
 
 /// Description of a dictionary: port of `DictionaryMetadata`.

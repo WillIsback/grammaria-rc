@@ -4,6 +4,7 @@
 //!
 //! Skipped when the LanguageTool resources are not there.
 
+#![allow(deprecated)] // the engine's internal modules, deprecated for other crates
 use std::path::Path;
 use std::sync::{Arc, OnceLock};
 

@@ -7,6 +7,7 @@
 //!
 //!   grammaria-build [--assets DIR] [--out DIR]
 
+#![allow(deprecated)] // the engine's internal modules, deprecated for other crates
 use std::fs;
 use std::io;
 use std::path::Path;

@@ -21,26 +21,6 @@ pub fn sentences_from_dump(line: &str) -> Vec<Sentence> {
         .collect()
 }
 
-/// Sentences as the rules see them: the disambiguated tokens of one dump
-/// line, with the tagger's output (`raw_line`) as their pre-disambiguation
-/// state, which `raw_pos` rules look at.
-pub fn sentences_from_dumps(line: &str, raw_line: Option<&str>) -> Vec<Sentence> {
-    let mut raw = raw_line
-        .map(|l| parse_dump(l, true))
-        .unwrap_or_default()
-        .into_iter();
-    parse_dump(line, true)
-        .into_iter()
-        .map(|(text, tokens)| {
-            let pre = match raw.next() {
-                Some((_, pre)) if pre.len() == tokens.len() => pre,
-                _ => tokens.clone(),
-            };
-            Sentence::new(Arc::from(text.as_str()), tokens, pre)
-        })
-        .collect()
-}
-
 fn parse_dump(line: &str, keep_paragraph_end: bool) -> Vec<(String, Vec<Readings>)> {
     let Some(v) = json::parse(line) else {
         return Vec::new();

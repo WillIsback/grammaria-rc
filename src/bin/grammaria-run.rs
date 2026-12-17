@@ -16,6 +16,7 @@
 //! timed) and
 //! `--slow MS` the texts that took at least MS milliseconds.
 
+#![allow(deprecated)] // the engine's internal modules, deprecated for other crates
 use std::path::PathBuf;
 
 use grammaria::api::json_escape;

@@ -670,65 +670,6 @@ pub fn match_sequence_by<A: Automaton>(
     }
 }
 
-/// `FSATraversal.perfectHash`: the rank of `sequence` among the sequences
-/// reachable from `node`, in the automaton's order.
-///
-/// `Ok(hash)` for a stored sequence; otherwise the [`MatchKind`] explaining
-/// the failure. Requires an automaton compiled with [`flags::NUMBERS`]
-/// (`NoMatch` is returned without it) and a non-empty sequence.
-pub fn perfect_hash<A: Automaton>(
-    fsa: &A,
-    sequence: &[u8],
-    node: usize,
-) -> Result<usize, MatchKind> {
-    if sequence.is_empty() || fsa.flags() & flags::NUMBERS == 0 {
-        return Err(MatchKind::NoMatch);
-    }
-    let mut hash = 0usize;
-    let end = sequence.len() - 1;
-    let mut seq_index = 0;
-    let mut label = sequence[seq_index];
-
-    // Seek through the current node's labels, looking for 'label'.
-    let mut arc = fsa.first_arc(node);
-    while arc != 0 {
-        if fsa.arc_label(arc) == label {
-            if fsa.is_arc_final(arc) {
-                if seq_index == end {
-                    return Ok(hash);
-                }
-                hash += 1;
-            }
-            if fsa.is_arc_terminal(arc) {
-                // The automaton contains a prefix of the input sequence.
-                return Err(MatchKind::AutomatonHasPrefix);
-            }
-            // The sequence is a prefix of one of the stored sequences.
-            if seq_index == end {
-                return Err(MatchKind::SequenceIsAPrefix);
-            }
-            // Make a transition along the arc, go to the target's first arc.
-            arc = fsa.first_arc(fsa.end_node(arc));
-            seq_index += 1;
-            label = sequence[seq_index];
-            continue;
-        }
-        if fsa.is_arc_final(arc) {
-            hash += 1;
-        }
-        if !fsa.is_arc_terminal(arc) {
-            hash += fsa.right_language_count(fsa.end_node(arc)).unwrap_or(0);
-        }
-        arc = fsa.next_arc(arc);
-    }
-    if seq_index > 0 {
-        Err(MatchKind::AutomatonHasPrefix)
-    } else {
-        // Labels of this node ended without a match on the sequence.
-        Err(MatchKind::NoMatch)
-    }
-}
-
 /// Port of `morfologik.fsa.ByteSequenceIterator`: enumerates, depth first and
 /// in arc order, every sequence leading from a node to a final arc.
 ///

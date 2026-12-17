@@ -11,6 +11,7 @@
 //! `tools/morfologik/README.md`. `cargo test --release --test morfologik --
 //! --ignored --nocapture` prints the performance figures.
 
+#![allow(deprecated)] // the engine's internal modules, deprecated for other crates
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::time::Instant;
