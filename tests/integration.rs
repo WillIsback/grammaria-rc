@@ -3,7 +3,7 @@
 use std::path::PathBuf;
 use std::sync::OnceLock;
 
-use grammaria::api::{Engine, Match, OffsetUnit};
+use grammaria::api::{CheckOptions, Engine, Match, OffsetUnit};
 
 fn engine() -> &'static Engine {
     static ENGINE: OnceLock<Engine> = OnceLock::new();
@@ -183,4 +183,42 @@ fn every_rule_on_the_benches_has_a_notion_and_few_fall_in_other() {
         found(&m, "ACCORD_SUJET_VERBE").unwrap().notion,
         "ACCORD_SUJET_VERBE"
     );
+}
+
+#[test]
+fn occasions_mark_each_subject_verb_agreement_right_or_wrong() {
+    let text = "Nous partons demain. Les résultats de l'enquête est bon.";
+    let options = CheckOptions {
+        style: false,
+        occasions: true,
+    };
+    let (_, occasions) = engine().check_with(text, &options);
+    let seen: Vec<(&str, bool)> = occasions
+        .iter()
+        .map(|o| (&text[o.offset..o.offset + o.length], o.ok))
+        .collect();
+    assert_eq!(seen, [("partons", true), ("est", false)]);
+    assert!(occasions.iter().all(|o| o.notion == "ACCORD_SUJET_VERBE"));
+    // Without the option, the output is the one of 0.2.
+    assert_eq!(
+        engine()
+            .check_json_with(text, &CheckOptions::default(), OffsetUnit::Utf16)
+            .chars()
+            .next(),
+        Some('[')
+    );
+    let json = engine().check_json_with("Ils partent.", &options, OffsetUnit::Utf16);
+    assert!(
+        json.ends_with(
+            r#""occasions":[{"notion":"ACCORD_SUJET_VERBE","offset":4,"length":7,"ok":true}]}"#
+        ),
+        "{json}"
+    );
+    let mut out = Vec::new();
+    engine()
+        .serve("1 12 occasions\nIls partent.".as_bytes(), &mut out, false)
+        .unwrap();
+    assert!(String::from_utf8(out)
+        .unwrap()
+        .contains(r#"{"id":1,"matches":[],"occasions":[{"#));
 }
