@@ -1,0 +1,39 @@
+# Phrases de révision des paires (Grammaria, EXEMPLES_REVISION) : id, phrase, bonne forme, mauvaise forme, notion
+paire-0	Elle habite ___ Lyon depuis deux ans.	à	a	PAIRE:a/à
+paire-1	Il ___ terminé le rapport hier.	a	à	PAIRE:a/à
+paire-2	Dis-moi ___ tu ranges les clés.	où	ou	PAIRE:ou/où
+paire-3	Tu préfères le train ___ la voiture ?	ou	où	PAIRE:ou/où
+paire-4	Le dossier ___ prêt depuis ce matin.	est	et	PAIRE:et/est
+paire-5	J'ai relu le contrat ___ ses annexes.	et	est	PAIRE:et/est
+paire-6	Les clients ___ confirmé leur venue.	ont	on	PAIRE:on/ont
+paire-7	Demain, ___ se retrouve à neuf heures.	on	ont	PAIRE:on/ont
+paire-8	Les factures ___ parties ce matin.	sont	son	PAIRE:son/sont
+paire-9	Elle a oublié ___ badge au bureau.	son	sont	PAIRE:son/sont
+paire-10	Il a rangé ___ affaires avant de partir.	ses	ces	PAIRE:ces/ses
+paire-11	Regarde ___ nuages, il va pleuvoir.	ces	ses	PAIRE:ces/ses
+paire-12	Elle ___ lève tôt tous les jours.	se	ce	PAIRE:ce/se
+paire-13	J'ai lu ___ document hier soir.	ce	se	PAIRE:ce/se
+paire-14	Il ___ trompé de salle.	s'est	c'est	PAIRE:c'est/s'est
+paire-15	Je crois que ___ une bonne idée.	c'est	s'est	PAIRE:c'est/s'est
+paire-16	Pose le colis ___, près de la porte.	là	la	PAIRE:la/là
+paire-17	Je ___ rappelle dans une heure.	la	là	PAIRE:la/là
+paire-18	Elle a prévenu ___ responsable.	sa	ça	PAIRE:sa/ça
+paire-19	Ne t'inquiète pas, ___ arrive à tout le monde.	ça	sa	PAIRE:sa/ça
+paire-20	Il reste ___ de temps avant la réunion.	peu	peut	PAIRE:peu/peut/peux
+paire-21	Elle ___ venir dès lundi.	peut	peu	PAIRE:peu/peut/peux
+paire-22	Je crois ___ a déjà envoyé le devis.	qu'elle	quelle	PAIRE:quelle/qu'elle
+paire-23	Dites-moi ___ heure vous conviendrait.	quelle	qu'elle	PAIRE:quelle/qu'elle
+paire-24	Prévenez-moi ___ le colis arrivera.	quand	quant	PAIRE:quand/quant/qu'en
+paire-25	Pour le planning, c'est d'accord ; ___ au budget, il reste à valider.	quant	quand	PAIRE:quand/quant/qu'en
+paire-26	Demandez-lui ce ___ pense la direction.	qu'en	quand	PAIRE:quand/quant/qu'en
+paire-27	Il ___ a plus de place dans la salle.	n'y	ni	PAIRE:ni/n'y
+paire-28	Je n'ai reçu ___ le devis ni la facture.	ni	n'y	PAIRE:ni/n'y
+paire-29	Elle ___ rend chaque lundi.	s'y	si	PAIRE:si/s'y
+paire-30	Dites-moi ___ la date vous convient.	si	s'y	PAIRE:si/s'y
+paire-31	J'ai relu le contrat, ___ il manque une signature.	mais	mes	PAIRE:mais/mes/met
+paire-32	Je vous transmets ___ coordonnées.	mes	mais	PAIRE:mais/mes/met
+paire-33	Il ___ toujours le client en copie.	met	mais	PAIRE:mais/mes/met
+paire-34	Le dossier est ___ pour la signature.	prêt	près	PAIRE:près/prêt
+paire-35	Nos bureaux sont tout ___ de la gare.	près	prêt	PAIRE:près/prêt
+paire-36	Je ___ ai transmis le compte rendu.	leur	leurs	PAIRE:leur/leurs
+paire-37	Les candidats ont envoyé ___ dossiers complets.	leurs	leur	PAIRE:leur/leurs

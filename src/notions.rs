@@ -83,6 +83,58 @@ impl Notions {
             .map_or(OTHER, String::as_str)
     }
 
+    /// The notion of a match: its rule's, unless the one word that the
+    /// suggestion changes and its replacement are two forms of the same
+    /// declared pair (`PAIRE:a/à`), whatever rule found the confusion.
+    pub fn of_match(
+        &self,
+        rule_id: &str,
+        category_id: &str,
+        words: &str,
+        suggestions: &[String],
+    ) -> &str {
+        let norm = |s: &str| s.trim().to_lowercase().replace('’', "'");
+        let words = norm(words);
+        let changed = |s: &String| {
+            let s = norm(s);
+            let (a, b): (Vec<&str>, Vec<&str>) = (
+                words.split_whitespace().collect(),
+                s.split_whitespace().collect(),
+            );
+            let diff: Vec<(&str, &str)> = a
+                .iter()
+                .zip(&b)
+                .filter(|(x, y)| x != y)
+                .map(|(x, y)| (*x, *y))
+                .collect();
+            match diff[..] {
+                [(x, y)] if a.len() == b.len() => (x.to_string(), y.to_string()),
+                _ => (words.clone(), s),
+            }
+        };
+        // `c'` → `s'` names the pair `c'est / s'est`: same ending after both.
+        let same_pair = |forms: &[&str], (w, s): &(String, String)| {
+            w != s
+                && forms.iter().any(|f| {
+                    f.strip_prefix(w.as_str())
+                        .filter(|r| r.is_empty() || w.ends_with('\''))
+                        .is_some_and(|rest| {
+                            forms
+                                .iter()
+                                .any(|g| g.strip_prefix(s.as_str()) == Some(rest))
+                        })
+                })
+        };
+        let changes: Vec<(String, String)> = suggestions.iter().map(changed).collect();
+        let pair = self.labels.keys().find(|n| {
+            n.strip_prefix("PAIRE:").is_some_and(|forms| {
+                let forms: Vec<&str> = forms.split('/').collect();
+                changes.iter().any(|c| same_pair(&forms, c))
+            })
+        });
+        pair.map_or_else(|| self.of(rule_id, category_id), String::as_str)
+    }
+
     /// Label of a notion.
     pub fn label(&self, notion: &str) -> Option<&str> {
         self.labels.get(notion).map(String::as_str)
@@ -114,5 +166,15 @@ mod tests {
         let n = Notions::parse(text).unwrap();
         assert_eq!(n.label(OTHER), Some("Autre"));
         assert_eq!(n.of("ON_ONT", "CAT_HOMONYMES_PARONYMES"), "PAIRE:on/ont");
+        let s = |v: &[&str]| v.iter().map(|x| x.to_string()).collect::<Vec<_>>();
+        assert_eq!(
+            n.of_match("SONT_SON", "X", "Sont", &s(&["son"])),
+            "PAIRE:son/sont"
+        );
+        assert_eq!(
+            n.of_match("CE_SE", "X", "c’est", &s(&["s'est"])),
+            "PAIRE:c'est/s'est"
+        );
+        assert_eq!(n.of_match("ON_ONT", "X", "on", &s(&["en"])), "PAIRE:on/ont");
     }
 }
