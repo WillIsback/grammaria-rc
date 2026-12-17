@@ -120,6 +120,10 @@ impl Engine {
                 Ok(i) => i,
                 Err(i) => i.saturating_sub(1),
             };
+            let words = text.get(f.from_byte..f.to_byte).unwrap_or("");
+            let notion = (self.notions)
+                .of_match(&info.id, &info.category_id, words, &f.suggestions)
+                .to_string();
             matches.push(Match {
                 rule_id: info.id.clone(),
                 sub_id: info.sub_id.clone(),
@@ -140,7 +144,7 @@ impl Engine {
                     .get(sentence)
                     .map(|s| s.text.trim().to_string())
                     .unwrap_or_default(),
-                notion: self.notions.of(&info.id, &info.category_id).to_string(),
+                notion,
             });
         }
         matches
