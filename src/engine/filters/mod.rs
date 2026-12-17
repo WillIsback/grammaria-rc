@@ -380,6 +380,7 @@ impl FrenchFilters {
         let _ = self.env.rules.set(kept);
     }
 
+    #[cfg(test)]
     /// The tagger `IsEnglishWordFilter` asks whether a word is English.
     /// Without one the filter rejects everything, as LanguageTool does when
     /// its English module is absent.

@@ -69,11 +69,6 @@ fn patterns() -> &'static Patterns {
     })
 }
 
-/// `WordTokenizer.getProtocols()`.
-pub fn protocols() -> &'static [&'static str] {
-    &PROTOCOLS
-}
-
 /// `WordTokenizer.isUrl`.
 pub fn is_url(token: &str) -> bool {
     if token.starts_with("www.") {
@@ -101,11 +96,6 @@ pub fn is_email(token: &str) -> bool {
 pub struct WordTokenizer;
 
 impl WordTokenizer {
-    /// `getTokenizingCharacters()`.
-    pub fn tokenizing_characters(&self) -> &'static str {
-        TOKENIZING_CHARACTERS
-    }
-
     /// `tokenize(text)`.
     pub fn tokenize(&self, text: &str) -> Vec<String> {
         let mut l = Vec::new();

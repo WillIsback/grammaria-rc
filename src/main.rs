@@ -1,3 +1,5 @@
+#![allow(deprecated)] // `--tagger` prints the analysis, an internal type until 1.0
+
 use std::path::PathBuf;
 
 use grammaria::api::{json_escape, matches_json, read_all, Engine, Match, OffsetUnit};

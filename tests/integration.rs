@@ -1,5 +1,6 @@
 //! End-to-end tests of the public API on the shipped assets.
 
+#![allow(deprecated)] // the engine's internal modules, deprecated for other crates
 use std::path::PathBuf;
 use std::sync::OnceLock;
 

@@ -1,4 +1,6 @@
 //! Memory taken by the rule files when loaded sequentially.
+
+#![allow(deprecated)] // the engine's internal modules, deprecated for other crates
 use std::sync::Arc;
 
 use grammaria::engine::rule::RuleFilter;

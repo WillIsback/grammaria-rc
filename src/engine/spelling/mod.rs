@@ -25,7 +25,8 @@ pub mod fsa_builder;
 pub mod morfologik_speller;
 pub mod multitoken;
 pub mod speller_rule;
-pub mod stopgap;
+#[cfg(test)]
+mod stopgap;
 pub mod strings;
 pub mod urls;
 pub mod wordlist;
@@ -90,6 +91,7 @@ impl FrenchSpelling {
         })
     }
 
+    #[cfg(test)]
     /// [`FrenchSpelling::load`] with the provisional tagger and tokenizer of
     /// [`stopgap`], until the engine's own are available.
     pub fn load_with_stopgaps(assets: &Path) -> std::io::Result<FrenchSpelling> {
