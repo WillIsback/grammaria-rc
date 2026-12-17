@@ -10,5 +10,6 @@ pub mod api;
 pub mod engine;
 pub mod morfologik;
 pub mod notions;
+mod occasions;
 pub mod re;
 pub mod xml;
