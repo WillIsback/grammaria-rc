@@ -1,3 +1,5 @@
+#![allow(deprecated)] // `--tagger` prints the analysis, an internal type until 1.0
+
 use std::path::PathBuf;
 
 use grammaria::api::{json_escape, matches_json, read_all, Engine, Match, OffsetUnit};
@@ -7,10 +9,14 @@ fn usage() {
         "grammaria {}\n\
          A fast French grammar and spelling checker (LanguageTool-compatible).\n\n\
          USAGE:\n  grammaria check [OPTIONS] FILE...\n\
-         \x20 grammaria serve [--no-style] [--data DIR]\n\n\
+         \x20 grammaria serve [--no-style] [--data DIR]\n\
+         \x20 grammaria verifier FILE.tsv [--data DIR]\n\n\
          `serve` keeps the data loaded and answers framed requests on stdin\n\
          (`<id> <byte length>\\n<text>`) with one JSON line each on stdout;\n\
          offsets are UTF-16 code units.\n\n\
+         `verifier` checks fill-in-the-blank sentences (TSV: id, sentence with\n\
+         `___`, right form, wrong form, notion): the right form must get no\n\
+         match, the wrong one a match on the blank with that notion.\n\n\
          OPTIONS:\n\
          \x20 --json             machine-readable output (LanguageTool --json format)\n\
          \x20 --tagger           print the analysis (tokens and tags) instead of checking\n\
@@ -81,6 +87,9 @@ fn main() {
             std::process::exit(1);
         }
     };
+    if args[0] == "verifier" {
+        std::process::exit(verify(&engine, files.first().map_or("-", |f| f)));
+    }
     if serve {
         let stdin = std::io::stdin();
         let stdout = std::io::stdout();
@@ -212,4 +221,64 @@ fn print_json(engine: &Engine, text: &str, matches: &[Match], file: &str) {
     out.push_str(&format!(",\"sentenceRanges\":[{}]", ranges.join(",")));
     out.push('}');
     println!("{out}");
+}
+
+/// `verifier`: one line per failing sentence, exit code 1 if there is any.
+fn verify(engine: &Engine, path: &str) -> i32 {
+    let text = if path == "-" {
+        read_all(std::io::stdin())
+    } else {
+        std::fs::read_to_string(path).unwrap_or_default()
+    };
+    let (mut total, mut failed) = (0, 0);
+    for line in text
+        .lines()
+        .filter(|l| !l.trim().is_empty() && !l.starts_with('#'))
+    {
+        let f: Vec<&str> = line.split('\t').collect();
+        let [id, sentence, right, wrong, notion] = f[..] else {
+            eprintln!("verifier: expected 5 tab-separated columns: {line}");
+            return 2;
+        };
+        let Some(blank) = sentence.find("___") else {
+            eprintln!("verifier: no ___ in {id}");
+            return 2;
+        };
+        total += 1;
+        let check = |form: &str| {
+            let filled = sentence.replacen("___", form, 1);
+            let span = blank..blank + form.len();
+            engine.check(&filled, false).into_iter().map(move |m| {
+                (
+                    m.offset < span.end && span.start < m.offset + m.length.max(1),
+                    m,
+                )
+            })
+        };
+        let mut errors = Vec::new();
+        for (_, m) in check(right) {
+            errors.push(format!("right form: {} ({})", m.rule_id, m.notion));
+        }
+        let on_blank: Vec<Match> = check(wrong).filter(|(t, _)| *t).map(|(_, m)| m).collect();
+        if !on_blank.iter().any(|m| m.notion == notion) {
+            let got: Vec<String> = on_blank
+                .iter()
+                .map(|m| format!("{} ({})", m.rule_id, m.notion))
+                .collect();
+            errors.push(format!(
+                "wrong form: {}",
+                if got.is_empty() {
+                    "no match".into()
+                } else {
+                    got.join(", ")
+                }
+            ));
+        }
+        if !errors.is_empty() {
+            failed += 1;
+            println!("{id}\t{}", errors.join("; "));
+        }
+    }
+    println!("{} of {total} sentences verified", total - failed);
+    i32::from(failed > 0)
 }

@@ -157,12 +157,26 @@ Each `rule` also carries its pedagogical `notion` (`"notion":"ACCORD_SUJET_VERBE
 read from `assets/fr/grammaria/notions.tsv`: about fifty stable notions (subject-verb
 agreement, a / à, comma…) that an application can follow over time even when rule
 ids change. Rules the table does not cover fall in `AUTRE`; without the file, the
-field is absent.
+field is absent. A confusion between two forms of a declared pair (`PAIRE:a/à`) takes
+the notion of the pair, whatever rule found it.
+
+**Occasions.** With `occasions` after the length (`1 12 occasions`), the reply also lists
+the subject-verb agreements the engine checked, right or wrong, with no text:
+`"occasions":[{"notion":"ACCORD_SUJET_VERBE","offset":4,"length":7,"ok":true}]`. A
+conjugated verb counts when its subject stands just before it (subject pronoun, noun,
+« qui »), past the object pronouns and the negation. On the held-out half of the adults'
+benchmark: 97 % of the occasions are real agreements, about 76 % of the conjugated verbs
+are seen, for 4 % more time.
+
+**Revision sentences.** `grammaria verifier FILE.tsv` checks fill-in-the-blank sentences
+(columns: id, sentence with `___`, right form, wrong form, notion): the right form must
+get no match, the wrong one a match on the blank with that notion. It prints the
+failures and exits with 1 if there is any (`eval/bench/paires.tsv`: 25 of 38).
 
 ### Library
 
 ```rust
-use grammaria::api::{Engine, OffsetUnit};
+use grammaria::api::{CheckOptions, Engine, OffsetUnit};
 
 let engine = Engine::load(std::path::Path::new("assets/fr"))?;
 for m in engine.check("Cette événement est important.", true) {
@@ -170,6 +184,9 @@ for m in engine.check("Cette événement est important.", true) {
 }
 // LanguageTool-shaped `matches` array, offsets in UTF-16 code units.
 let json = engine.check_json("Cette événement est important.", true, OffsetUnit::Utf16);
+// With the occasions: `check_with` or `check_json_with` (`{"matches":…,"occasions":…}`).
+let options = CheckOptions { style: true, occasions: true };
+let (matches, occasions) = engine.check_with("Ils partent.", &options);
 ```
 
 `Engine` is `Sync`: one instance serves all threads.

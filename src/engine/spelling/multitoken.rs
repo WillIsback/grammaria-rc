@@ -154,6 +154,7 @@ impl MultitokenEntries {
 }
 
 impl MultitokenSpeller {
+    #[cfg(test)]
     /// `FrenchMultitokenSpeller`.
     pub fn french(assets: &Path, spelling_rule: Arc<FrenchSpellerRule>) -> MultitokenSpeller {
         MultitokenSpeller::new(spelling_rule, MultitokenEntries::french(assets))

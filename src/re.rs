@@ -2608,11 +2608,6 @@ fn static_cache() -> &'static Mutex<HashMap<(String, Flags), Arc<Regex>>> {
     CACHE.get_or_init(|| Mutex::new(HashMap::new()))
 }
 
-#[doc(hidden)]
-pub fn node_size() -> usize {
-    std::mem::size_of::<Node>()
-}
-
 /// Puts an already compiled pattern in the shared cache of [`compile`] (or
 /// returns the one that is there).
 pub fn share(src: &str, flags: Flags, regex: Regex) -> Arc<Regex> {

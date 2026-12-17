@@ -21,6 +21,35 @@ pub enum OffsetUnit {
     Utf16,
 }
 
+/// What a check returns besides the matches.
+#[derive(Clone, Copy, Debug)]
+pub struct CheckOptions {
+    /// Keep the matches of the style rule file (see [`Engine::check`]).
+    pub style: bool,
+    /// Also return the [`Occasion`]s of the text.
+    pub occasions: bool,
+}
+
+impl Default for CheckOptions {
+    fn default() -> Self {
+        CheckOptions {
+            style: true,
+            occasions: false,
+        }
+    }
+}
+
+/// An agreement the engine checked: where a rule of `notion` applied, and
+/// whether it was respected. It carries no text.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Occasion {
+    pub notion: String,
+    /// Byte offset and length of the agreeing word (the verb).
+    pub offset: usize,
+    pub length: usize,
+    pub ok: bool,
+}
+
 /// A problem found in a text.
 #[derive(Clone, Debug)]
 pub struct Match {
@@ -102,6 +131,19 @@ impl Engine {
     /// (wordiness, repetitions, register); LanguageTool reports them by
     /// default.
     pub fn check(&self, text: &str, style: bool) -> Vec<Match> {
+        self.check_with(
+            text,
+            &CheckOptions {
+                style,
+                occasions: false,
+            },
+        )
+        .0
+    }
+
+    /// Check a document, with its occasions when `options.occasions`.
+    pub fn check_with(&self, text: &str, options: &CheckOptions) -> (Vec<Match>, Vec<Occasion>) {
+        let style = options.style;
         let (sentences, found) = self.french.check_with_sentences(text);
         // Byte offset at which each sentence starts.
         let mut starts = Vec::with_capacity(sentences.len());
@@ -120,6 +162,10 @@ impl Engine {
                 Ok(i) => i,
                 Err(i) => i.saturating_sub(1),
             };
+            let words = text.get(f.from_byte..f.to_byte).unwrap_or("");
+            let notion = (self.notions)
+                .of_match(&info.id, &info.category_id, words, &f.suggestions)
+                .to_string();
             matches.push(Match {
                 rule_id: info.id.clone(),
                 sub_id: info.sub_id.clone(),
@@ -140,10 +186,14 @@ impl Engine {
                     .get(sentence)
                     .map(|s| s.text.trim().to_string())
                     .unwrap_or_default(),
-                notion: self.notions.of(&info.id, &info.category_id).to_string(),
+                notion,
             });
         }
-        matches
+        let occasions = match options.occasions {
+            true => crate::occasions::subject_verb(&sentences, &starts, &matches),
+            false => Vec::new(),
+        };
+        (matches, occasions)
     }
 
     /// Check a document and return the `matches` JSON array.
@@ -151,13 +201,28 @@ impl Engine {
         matches_json(text, &self.check(text, style), unit)
     }
 
+    /// The `matches` JSON array, or with `options.occasions` the object
+    /// `{"matches":[...],"occasions":[...]}`.
+    pub fn check_json_with(&self, text: &str, options: &CheckOptions, unit: OffsetUnit) -> String {
+        let (matches, occasions) = self.check_with(text, options);
+        let matches = matches_json(text, &matches, unit);
+        if !options.occasions {
+            return matches;
+        }
+        format!(
+            "{{\"matches\":{matches},\"occasions\":{}}}",
+            occasions_json(text, &occasions, unit)
+        )
+    }
+
     /// Serve check requests until `input` reaches end of file.
     ///
     /// Protocol, one request at a time:
     ///
     /// ```text
-    /// -> <id> <byte length>\n<that many bytes of UTF-8 text>
+    /// -> <id> <byte length> [occasions]\n<that many bytes of UTF-8 text>
     /// <- {"id":<id>,"matches":[...]}\n        (offsets in UTF-16 code units)
+    /// <- {"id":<id>,"matches":[...],"occasions":[...]}\n   (with `occasions`)
     /// <- {"id":<id>,"error":"..."}\n          (text is not valid UTF-8)
     /// ```
     ///
@@ -194,14 +259,20 @@ impl Engine {
                     ))
                 }
             };
+            let options = CheckOptions {
+                style,
+                occasions: parts.next() == Some("occasions"),
+            };
             let mut buf = vec![0u8; len];
             input.read_exact(&mut buf)?;
             match String::from_utf8(buf) {
-                Ok(text) => writeln!(
-                    output,
-                    "{{\"id\":{id},\"matches\":{}}}",
-                    self.check_json(&text, style, OffsetUnit::Utf16)
-                )?,
+                Ok(text) => {
+                    let json = self.check_json_with(&text, &options, OffsetUnit::Utf16);
+                    match json.strip_prefix('{') {
+                        Some(fields) => writeln!(output, "{{\"id\":{id},{fields}")?,
+                        None => writeln!(output, "{{\"id\":{id},\"matches\":{json}}}")?,
+                    }
+                }
                 Err(_) => writeln!(
                     output,
                     "{{\"id\":{id},\"error\":\"text is not valid UTF-8\"}}"
@@ -239,6 +310,27 @@ pub fn json_escape(s: &str) -> String {
 }
 
 /// Number of UTF-16 code units in `s`.
+/// The `occasions` JSON array: `{"notion","offset","length","ok"}`.
+pub fn occasions_json(text: &str, occasions: &[Occasion], unit: OffsetUnit) -> String {
+    let pos = |i: usize| match unit {
+        OffsetUnit::Bytes => i,
+        OffsetUnit::Utf16 => utf16_len(text.get(..i).unwrap_or("")),
+    };
+    let items: Vec<String> = occasions
+        .iter()
+        .map(|o| {
+            let (a, b) = (pos(o.offset), pos(o.offset + o.length));
+            format!(
+                "{{\"notion\":\"{}\",\"offset\":{a},\"length\":{},\"ok\":{}}}",
+                json_escape(&o.notion),
+                b - a,
+                o.ok
+            )
+        })
+        .collect();
+    format!("[{}]", items.join(","))
+}
+
 fn utf16_len(s: &str) -> usize {
     s.chars().map(char::len_utf16).sum()
 }

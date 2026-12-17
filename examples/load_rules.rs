@@ -1,5 +1,7 @@
 //! Load the French rule files and print what was read (a smoke test and a
 //! quick way to time the loaders).
+
+#![allow(deprecated)] // the engine's internal modules, deprecated for other crates
 use std::sync::Arc;
 
 use grammaria::engine::rule::{FilterRef, RuleFilter};

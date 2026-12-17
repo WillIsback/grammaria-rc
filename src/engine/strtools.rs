@@ -103,10 +103,6 @@ pub fn starts_with_uppercase(s: &str) -> bool {
     s.chars().next().is_some_and(char::is_uppercase)
 }
 
-pub fn starts_with_lowercase(s: &str) -> bool {
-    s.chars().next().is_some_and(char::is_lowercase)
-}
-
 fn upper_char(c: char) -> char {
     let mut u = c.to_uppercase();
     match (u.next(), u.next()) {
@@ -162,15 +158,6 @@ pub fn uppercase_first_char(s: &str) -> String {
 /// `StringTools.lowercaseFirstChar`.
 pub fn lowercase_first_char(s: &str) -> String {
     change_first_char_case(s, false)
-}
-
-/// `StringTools.lowercaseFirstCharIfCapitalized`.
-pub fn lowercase_first_char_if_capitalized(s: &str) -> String {
-    if is_capitalized_word(s) {
-        change_first_char_case(s, false)
-    } else {
-        s.to_string()
-    }
 }
 
 /// `Character.toTitleCase(char)`: the one-char upper case, except for the
@@ -271,13 +258,6 @@ pub fn equals_ignore_case(a: &str, b: &str) -> bool {
             _ => return false,
         }
     }
-}
-
-/// `String.toLowerCase()` restricted to what Java does for French text. Rust's
-/// `to_lowercase` agrees except for the final sigma, which French never uses.
-#[inline]
-pub fn to_lower(s: &str) -> String {
-    s.to_lowercase()
 }
 
 #[cfg(test)]

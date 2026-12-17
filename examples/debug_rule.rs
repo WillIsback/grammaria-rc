@@ -2,6 +2,8 @@
 //! antipatterns immunize which tokens.
 //!
 //!   cargo run --release --example debug_rule -- TOKENS.jsonl LINE RULE_ID[sub]
+
+#![allow(deprecated)] // the engine's internal modules, deprecated for other crates
 use std::sync::Arc;
 
 use grammaria::engine::dump::sentences_from_dump;
